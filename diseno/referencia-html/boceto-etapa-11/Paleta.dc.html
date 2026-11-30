@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Paleta de avatares</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1330px; height: 600px; box-sizing: border-box; padding: 40px; background: #F7F8F3; color: #1C2621; font-family: 'DM Sans', sans-serif">
+  <div style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 30px">Paleta de avatares</div>
+  <div style="font-size: 16px; color: #5B675F; padding: 4px 0 24px">En cada tarjeta: el tamaño de la fila (28, letra 12) y el de la pestaña Grupo (44). Se prueba con “MM”, el caso más ancho.</div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{ colors }}" as="color" hint-placeholder-count="9">
+      <div style="background: #FFFFFF; border-radius: 20px; padding: 20px">
+        <div style="display: flex; align-items: center; gap: 16px; min-height: 48px">
+          <span style="width: 28px; height: 28px; border-radius: 14px; background: {{ color.bg }}; color: {{ color.fg }}; display: flex; align-items: center; justify-content: center; font-family: Nunito, sans-serif; font-weight: 800; font-size: 12px">MM</span>
+          <span style="width: 44px; height: 44px; border-radius: 22px; background: {{ color.bg }}; color: {{ color.fg }}; display: flex; align-items: center; justify-content: center; font-family: Nunito, sans-serif; font-weight: 800; font-size: 17px">MM</span>
+        </div>
+        <div style="padding-top: 12px; font-weight: 700; font-size: 16px">{{ color.title }}</div>
+        <div style="font-size: 13px; color: #5B675F">{{ color.status }}</div>
+        <div style="font-size: 13px; color: #5B675F">Fondo {{ color.bg }}</div>
+        <div style="font-size: 13px; color: #5B675F">Letra {{ color.fg }}</div>
+        <div style="font-size: 13px; color: #5B675F">Contraste {{ color.contrast }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1330,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const make = (title, status, bg, fg, contrast) => ({ title: title, status: status, bg: bg, fg: fg, contrast: contrast });
+    return {
+      colors: [
+        make('Verde', 'Ya está en la app', '#CFE8D9', '#1F5C3E', '6,1 : 1'),
+        make('Ámbar', 'Ya está en la app', '#F8DDAE', '#7A4300', '6,1 : 1'),
+        make('Azul', 'Ya está en la app', '#CFE0F2', '#1D4E75', '6,5 : 1'),
+        make('Violeta', 'Nuevo', '#E2DAF5', '#49358A', '7,2 : 1'),
+        make('Rosa', 'Nuevo', '#F6D6E4', '#8A2352', '6,4 : 1'),
+        make('Turquesa', 'Nuevo', '#C4EAEA', '#0F585C', '6,3 : 1'),
+        make('Durazno', 'Nuevo', '#FAD5C2', '#8A3314', '6,0 : 1'),
+        make('Lima', 'Nuevo', '#E2EDB8', '#4A5600', '6,5 : 1'),
+        make('Arena', 'Nuevo', '#E8DDD0', '#5E4026', '7,0 : 1')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

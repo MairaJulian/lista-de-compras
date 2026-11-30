@@ -30,7 +30,7 @@ App de lista de compras compartida por **grupos**: la familia (el caso de partid
 - Actualización **en tiempo real** para todos los miembros.
 - **Notificación** a los demás si no tienen la lista abierta, **solo cuando agregan o borran ítems**.
 - **Funciona sin conexión** (importante): los cambios se guardan en el celular y se sincronizan al volver la conexión. Si hay conflicto, **gana el último cambio**.
-- Se quiere saber **quién agregó / tildó** cada ítem (avatar con inicial en cada fila).
+- Se quiere saber **quién compra** cada ítem pendiente y **quién tildó** cada comprado (avatar en cada fila). Quién lo agregó se ve en el detalle. *Cambio de la Etapa 11: antes el avatar de un pendiente mostraba quién lo agregó. Ver "Quién compra cada cosa".*
 - Los ítems **tildados (comprados) se borran al salir de la lista** (con un aviso de confirmación).
 - **Cualquiera puede salir del grupo**; **solo quien creó el grupo puede sacar a otros miembros**.
 - **Sin grupo**: quien entra con Google y no pertenece a ningún grupo (primera vez, después de salir o de que la saquen) ve la pantalla "Sin grupo" con dos caminos: crear un grupo o entrar con un código de invitación. Si la sacaron, antes ve un aviso "Ya no sos parte de Nuestra casa".
@@ -46,6 +46,10 @@ App de lista de compras compartida por **grupos**: la familia (el caso de partid
 - **Permiso de notificaciones (Android 13+)**: se pide una vez, con una pantalla previa que explica para qué (40) y luego el diálogo de Android. Si se rechaza (o se toca "Ahora no"), la app sigue funcionando sin avisos; el estado se ve solo en Notificaciones del perfil (41), con un acceso a los ajustes del celular. No se vuelve a pedir en otro momento.
 - Sin decidir todavía: cuántos grupos puede tener una persona como máximo, y si un grupo archivado se borra solo pasado un tiempo.
 - Sin decidir todavía: tecnología/stack de la app y del backend.
+
+## Quién compra cada cosa (Etapa 11, en construcción)
+
+Cada ítem puede tener **una persona encargada**, opcional y orientativa. Los avatares pasan a usar **dos letras** y cada persona **elige su color** por grupo entre 9. El detalle, la paleta y las decisiones están en `ETAPA-11.md`; el boceto aprobado, en `referencia-html/boceto-etapa-11/`. Donde las imágenes de `pantallas/` muestren una sola inicial, tres colores o a quien agregó en un pendiente, vale lo de la Etapa 11.
 
 ## Estilo visual
 
