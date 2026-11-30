@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Lista con encargados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2E7D57}a:hover{color:#1F5C3E}
+button{font:inherit;cursor:pointer;padding:0;border:0;background:none;color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F7F8F3; color: #1C2621; font-family: 'DM Sans', sans-serif">
+  <div style="padding: 40px 20px 0; display: flex; align-items: center; gap: 12px">
+    <span aria-hidden="true" style="font-size: 30px; line-height: 1">‹</span>
+    <div style="flex: 1; min-width: 0">
+      <div style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 24px">Supermercado</div>
+      <div style="font-size: 13px; color: #5B675F">Nuestra casa</div>
+    </div>
+    <div style="padding: 8px 12px; border-radius: 999px; background: #E3F1E8; color: #1F5C3E; font-size: 13px; font-weight: 700">Sincronizado</div>
+  </div>
+  <div style="padding: 16px 20px 0; display: flex; gap: 10px">
+    <div style="flex: 1; height: 52px; box-sizing: border-box; border: 1px solid #D5DAD0; border-radius: 26px; background: #FFFFFF; display: flex; align-items: center; padding: 0 20px; color: #5B675F; font-size: 16px">Agregar ítem…</div>
+    <div aria-hidden="true" style="width: 52px; height: 52px; border-radius: 26px; background: #2E7D57; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 28px">+</div>
+  </div>
+
+  <div style="padding: 20px 20px 0">
+    <div style="padding: 0 4px 10px; font-weight: 700; font-size: 16px">Pendientes <span style="color: #5B675F">{{ pendingCount }}</span></div>
+    <div style="border-radius: 20px; overflow: hidden; background: #EEF1EA; display: flex; flex-direction: column; gap: 1px">
+      <sc-for list="{{ pending }}" as="item" hint-placeholder-count="6">
+        <div style="min-height: 56px; background: #FFFFFF; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 6px">
+          <button type="button" onClick="{{ item.toggle }}" aria-label="Marcar como comprado" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+            <span style="width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7C8A82; border-radius: 12px"></span>
+          </button>
+          <div style="flex: 1; min-width: 0; font-size: 17px; font-weight: 500">{{ item.name }} <span style="font-size: 13px; font-weight: 400; color: #5B675F">{{ item.qty }}</span></div>
+          <button type="button" onClick="{{ item.open }}" aria-label="{{ item.label }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+            <sc-if value="{{ item.assigned }}" hint-placeholder-val="{{ true }}">
+              <span style="width: 28px; height: 28px; border-radius: 14px; background: {{ item.bg }}; color: {{ item.fg }}; display: flex; align-items: center; justify-content: center; font-family: Nunito, sans-serif; font-weight: 800; font-size: 12px">{{ item.initials }}</span>
+            </sc-if>
+            <sc-if value="{{ item.unassigned }}" hint-placeholder-val="{{ false }}">
+              <span style="width: 28px; height: 28px; box-sizing: border-box; border: 1.5px dashed #9AA69E; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C8A82" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"></path></svg>
+              </span>
+            </sc-if>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="padding: 20px 4px 10px; font-weight: 700; font-size: 16px">Comprados <span style="color: #5B675F">{{ doneCount }}</span></div>
+    <div style="border-radius: 20px; overflow: hidden; background: #EEF1EA; display: flex; flex-direction: column; gap: 1px">
+      <sc-for list="{{ done }}" as="item" hint-placeholder-count="2">
+        <div style="min-height: 52px; background: #FFFFFF; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 6px">
+          <button type="button" onClick="{{ item.toggle }}" aria-label="Volver a pendientes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+            <span style="width: 24px; height: 24px; border-radius: 12px; background: #2E7D57; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px">✓</span>
+          </button>
+          <div style="flex: 1; min-width: 0; font-size: 17px; color: #5B675F"><span style="text-decoration: line-through">{{ item.name }}</span></div>
+          <span aria-label="{{ item.label }}" style="width: 28px; height: 28px; border-radius: 14px; background: {{ item.bg }}; color: {{ item.fg }}; display: flex; align-items: center; justify-content: center; font-family: Nunito, sans-serif; font-weight: 800; font-size: 12px">{{ item.initials }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(28,38,33,0.5); display: flex; flex-direction: column; justify-content: flex-end">
+      <button type="button" onClick="{{ close }}" aria-label="Cerrar" style="flex: 1"></button>
+      <div style="background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 12px 24px 24px">
+        <div style="width: 36px; height: 4px; border-radius: 2px; background: #D5DAD0; margin: 0 auto 16px"></div>
+        <div style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 22px">¿Quién lo compra?</div>
+        <div style="font-size: 15px; color: #5B675F; padding: 2px 0 12px">{{ openName }}</div>
+        <sc-for list="{{ options }}" as="option" hint-placeholder-count="5">
+          <button type="button" onClick="{{ option.pick }}" aria-pressed="{{ option.selected }}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 14px; text-align: left; border-bottom: 1px solid #EEF1EA">
+            <sc-if value="{{ option.isPerson }}" hint-placeholder-val="{{ true }}">
+              <span style="width: 36px; height: 36px; border-radius: 18px; background: {{ option.bg }}; color: {{ option.fg }}; display: flex; align-items: center; justify-content: center; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px">{{ option.initials }}</span>
+            </sc-if>
+            <sc-if value="{{ option.isNone }}" hint-placeholder-val="{{ false }}">
+              <span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 18px; border: 1.5px dashed #9AA69E"></span>
+            </sc-if>
+            <span style="flex: 1; font-size: 16px; font-weight: 500">{{ option.text }}</span>
+            <span aria-hidden="true" style="width: 20px; color: #2E7D57; font-size: 20px; font-weight: 700">{{ option.mark }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"openItem":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      openId: props.openItem || null,
+      items: [
+        { id: 'a', name: 'Leche', qty: '×2', who: 'martin', done: false },
+        { id: 'b', name: 'Pan lactal', qty: '', who: 'mariana', done: false },
+        { id: 'c', name: 'Yerba mate', qty: '1 kg', who: null, done: false },
+        { id: 'd', name: 'Huevos', qty: '1 docena', who: 'lucia', done: false },
+        { id: 'e', name: 'Fideos', qty: '×3', who: null, done: false },
+        { id: 'f', name: 'Aceite de girasol', qty: '', who: 'mica', done: false },
+        { id: 'g', name: 'Arroz', qty: '', who: 'lucia', done: true, by: 'lucia' },
+        { id: 'h', name: 'Café', qty: '', who: null, done: true, by: 'martin' }
+      ]
+    };
+  }
+  renderVals() {
+    const people = {
+      mariana: { full: 'Mariana López (vos)', initials: 'ML', bg: '#CFE8D9', fg: '#1F5C3E' },
+      martin: { full: 'Martín Medina', initials: 'MM', bg: '#E2DAF5', fg: '#49358A' },
+      lucia: { full: 'Lucía Díaz', initials: 'LD', bg: '#F8DDAE', fg: '#7A4300' },
+      mica: { full: 'Mica', initials: 'MI', bg: '#CFE0F2', fg: '#1D4E75' }
+    };
+    const update = (id, patch) => this.setState({ openId: null, items: this.state.items.map((i) => (i.id === id ? Object.assign({}, i, patch) : i)) });
+    const view = (item) => {
+      const person = people[item.done ? item.by : item.who];
+      return {
+        name: item.name,
+        qty: item.qty,
+        assigned: !!person,
+        unassigned: !person,
+        initials: person ? person.initials : '',
+        bg: person ? person.bg : 'transparent',
+        fg: person ? person.fg : 'inherit',
+        label: item.done ? 'Lo compró ' + (person ? person.full : '') : person ? 'Se encarga ' + person.full + '. Cambiar' : 'Asignar quién compra ' + item.name,
+        toggle: () => update(item.id, item.done ? { done: false } : { done: true, by: 'mariana' }),
+        open: () => this.setState({ openId: item.id })
+      };
+    };
+    const current = this.state.items.find((i) => i.id === this.state.openId);
+    const options = [null, 'mariana', 'lucia', 'martin', 'mica'].map((key) => {
+      const person = key ? people[key] : null;
+      const selected = !!current && current.who === key;
+      return {
+        isPerson: !!person,
+        isNone: !person,
+        initials: person ? person.initials : '',
+        bg: person ? person.bg : 'transparent',
+        fg: person ? person.fg : 'inherit',
+        text: person ? person.full : 'Nadie',
+        selected: selected,
+        mark: selected ? '✓' : '',
+        pick: () => current && update(current.id, { who: key })
+      };
+    });
+    const pending = this.state.items.filter((i) => !i.done).map(view);
+    const done = this.state.items.filter((i) => i.done).map(view);
+    return {
+      pending: pending,
+      done: done,
+      pendingCount: pending.length,
+      doneCount: done.length,
+      panelOpen: !!current,
+      openName: current ? current.name : '',
+      options: options,
+      close: () => this.setState({ openId: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

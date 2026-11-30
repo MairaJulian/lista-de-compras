@@ -229,14 +229,21 @@ service cloud.firestore {
         && hogarTieneCreadorActivo(hogarId);
     }
 
+    // Paleta de la Etapa 11 (ver diseno/ETAPA-11.md).
+    function colorAvatarValido(color) {
+      return color in ['green', 'amber', 'blue', 'violet', 'pink', 'teal', 'peach', 'lime', 'sand'];
+    }
+
     // Cada persona mantiene al día su nombre y foto (la copia que ven los demás),
-    // completa su `uid` (para la consulta "mis grupos") y marca `ultimoUso` al
-    // cambiar de grupo. En un grupo archivado solo puede completar el `uid`.
+    // completa su `uid` (para la consulta "mis grupos"), marca `ultimoUso` al
+    // cambiar de grupo y elige su color de avatar dentro de la paleta. En un
+    // grupo archivado solo puede completar el `uid`.
     function refrescoPropioValido(hogarId, uid) {
       let cambios = request.resource.data.diff(resource.data).affectedKeys();
       return request.auth.uid == uid
         && resource.data.estado == 'activo'
-        && cambios.hasOnly(['nombre', 'foto', 'uid', 'ultimoUso'])
+        && cambios.hasOnly(['nombre', 'foto', 'uid', 'ultimoUso', 'colorAvatar'])
+        && (!('colorAvatar' in cambios) || colorAvatarValido(request.resource.data.colorAvatar))
         && nombreValido(request.resource.data.nombre, 100)
         && esTextoOVacio(request.resource.data.get('foto', null))
         && (!('uid' in cambios) || request.resource.data.uid == uid)
@@ -344,13 +351,15 @@ service cloud.firestore {
     // campos asociados quedan vacíos.
     function itemFormaValida(datos) {
       return datos.keys().hasOnly(['listaId', 'nombre', 'cantidad', 'unidad', 'nota', 'comprado',
-          'agregadoPor', 'agregadoEn', 'tildadoPor', 'tildadoEn', 'borrado', 'borradoPor', 'borradoEn'])
+          'agregadoPor', 'agregadoEn', 'tildadoPor', 'tildadoEn', 'borrado', 'borradoPor', 'borradoEn',
+          'asignadoA'])
         && datos.keys().hasAll(['listaId', 'nombre', 'comprado', 'agregadoPor', 'agregadoEn', 'borrado'])
         && datos.listaId is string && datos.listaId.size() > 0 && datos.listaId.size() <= 100
         && nombreValido(datos.nombre, 120)
         && (!('cantidad' in datos) || (datos.cantidad is int && datos.cantidad > 0))
         && (!('unidad' in datos) || (datos.unidad is string && datos.unidad.size() <= 30))
         && (!('nota' in datos) || (datos.nota is string && datos.nota.size() <= 500))
+        && esTextoOVacio(datos.get('asignadoA', null))
         && datos.comprado is bool
         && datos.borrado is bool
         && datos.agregadoPor is string
@@ -361,8 +370,18 @@ service cloud.firestore {
         && (datos.borrado == false || (datos.get('borradoPor', null) is string && datos.get('borradoEn', null) is timestamp));
     }
 
-    function itemNuevoValido(datos) {
+    // Quién se encarga de comprarlo (Etapa 11): nadie, o un miembro activo del
+    // grupo. Solo se comprueba al crear o al cambiarlo, para poder seguir
+    // editando un ítem asignado a alguien que después se fue.
+    function encargadoValido(hogarId, uid) {
+      return sinValor(uid)
+        || (exists(miembroDoc(hogarId, uid))
+          && get(miembroDoc(hogarId, uid)).data.estado == 'activo');
+    }
+
+    function itemNuevoValido(hogarId, datos) {
       return itemFormaValida(datos)
+        && encargadoValido(hogarId, datos.get('asignadoA', null))
         && datos.agregadoPor == request.auth.uid
         && datos.agregadoEn == request.time
         && datos.comprado == false
@@ -371,11 +390,13 @@ service cloud.firestore {
 
     // Tildar, destildar, borrar y deshacer dejan la marca de quién y cuándo;
     // quien toca esos campos tiene que ser quien los firma.
-    function itemEditadoValido() {
+    function itemEditadoValido(hogarId) {
       let antes = resource.data;
       let despues = request.resource.data;
       let cambios = despues.diff(antes).affectedKeys();
       return itemFormaValida(despues)
+        && (!cambios.hasAny(['asignadoA'])
+          || encargadoValido(hogarId, despues.get('asignadoA', null)))
         && !cambios.hasAny(['listaId', 'agregadoPor', 'agregadoEn'])
         && (!cambios.hasAny(['comprado', 'tildadoPor', 'tildadoEn'])
           || despues.comprado == false
@@ -445,8 +466,8 @@ service cloud.firestore {
       match /items/{itemId} {
         allow read: if esMiembroActivo(hogarId);
         allow create: if esMiembroActivo(hogarId) && hogarEscribible(hogarId)
-          && itemNuevoValido(request.resource.data);
-        allow update: if esMiembroActivo(hogarId) && hogarEscribible(hogarId) && itemEditadoValido();
+          && itemNuevoValido(hogarId, request.resource.data);
+        allow update: if esMiembroActivo(hogarId) && hogarEscribible(hogarId) && itemEditadoValido(hogarId);
         allow delete: if esMiembroActivo(hogarId) && hogarEscribible(hogarId)
           && (
             (resource.data.get('borrado', false) == true
