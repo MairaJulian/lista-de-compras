@@ -127,7 +127,7 @@ No se borra el documento al salir: queda como historial y permite seguir mostran
 - Los ítems de una lista eliminada se ignoran en la app; los purga la Etapa 6 junto con la lista.
 - Las reglas no comprueban que `listaId` exista (un ítem huérfano es inofensivo y evita una lectura por escritura).
 - El id del ítem lo genera el celular, así se pueden crear ítems sin conexión sin chocar con otros.
-- Avatar de la fila: el de `asignadoA` mientras está pendiente (sin asignar, un círculo punteado), el de `tildadoPor` cuando pasa a comprados. Hasta que salga la versión de la app de la Etapa 11, los pendientes muestran a `agregadoPor`.
+- Avatar de la fila: el de `asignadoA` mientras está pendiente (sin asignar, un círculo punteado), el de `tildadoPor` cuando pasa a comprados.
 - **Regla de programación:** los cambios se hacen siempre con actualizaciones de campos sueltos, nunca reescribiendo el documento entero. De eso depende que "gana el último, por campo" funcione.
 
 ### `hogares/{hogarId}/presencia/{uid}` (datos temporales)

@@ -23,6 +23,7 @@ import {
   type GroupType,
 } from './householdLogic';
 import type { Member } from './types';
+import type { AvatarTone } from '../theme';
 
 /**
  * Lo que la app necesita saber del hogar: su nombre, la membresía de quien tiene la sesión, los
@@ -107,6 +108,22 @@ export async function renameHousehold(householdId: string, name: string): Promis
       throw new Error('El grupo no existe.');
     }
     transaction.update(householdRef, { nombre: name });
+  });
+}
+
+/**
+ * Cambia el color de avatar propio en un grupo: toca solo `colorAvatar` (las reglas solo admiten los
+ * de la paleta y el documento propio). Es una transacción por lo mismo que renombrar: sin conexión
+ * falla al instante y el panel muestra el error.
+ */
+export async function setOwnAvatarColor(householdId: string, tone: AvatarTone): Promise<void> {
+  const memberRef = doc(getFirestore(), 'hogares', householdId, 'miembros', currentUid());
+  await runTransaction(getFirestore(), async (transaction) => {
+    const member = await transaction.get(memberRef);
+    if (!member.exists() || member.data()?.estado !== 'activo') {
+      throw new Error('Ya no sos parte del grupo.');
+    }
+    transaction.update(memberRef, { colorAvatar: tone });
   });
 }
 

@@ -8,6 +8,7 @@ import {
   removeMemberFromHousehold,
   renameHousehold,
   setHouseholdArchived,
+  setOwnAvatarColor,
   watchHousehold,
 } from './householdSource';
 
@@ -635,5 +636,32 @@ describe('isActiveMember', () => {
   it('sin sesión no se sabe', async () => {
     mockCurrentUser = null;
     await expect(isActiveMember('h1')).resolves.toBeUndefined();
+  });
+});
+
+describe('setOwnAvatarColor', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockCurrentUser = { uid: 'u1' };
+    mockRunTransaction.mockImplementation((_db, update) =>
+      update({ get: mockGet, set: mockSet, update: mockUpdate }),
+    );
+  });
+
+  it('toca solo colorAvatar del documento propio', async () => {
+    mockGet.mockResolvedValue({ exists: () => true, data: () => ({ estado: 'activo' }) });
+    await setOwnAvatarColor('h1', 'pink');
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'hogares/h1/miembros/u1' }),
+      { colorAvatar: 'pink' },
+    );
+  });
+
+  it('no escribe si la persona ya no está activa o la lectura falla', async () => {
+    mockGet.mockResolvedValue({ exists: () => true, data: () => ({ estado: 'quitado' }) });
+    await expect(setOwnAvatarColor('h1', 'pink')).rejects.toThrow();
+    mockGet.mockRejectedValue(new Error('unavailable'));
+    await expect(setOwnAvatarColor('h1', 'pink')).rejects.toThrow('unavailable');
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 });
