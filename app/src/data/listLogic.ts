@@ -123,7 +123,18 @@ export function formatQuantity(item: Pick<ListItem, 'quantity' | 'unit'>): strin
   return quantity > 1 ? `×${quantity}` : undefined;
 }
 
-export type ItemPatch = Partial<Pick<ListItem, 'name' | 'quantity' | 'note'>>;
+export type ItemPatch = Partial<Pick<ListItem, 'name' | 'quantity' | 'note' | 'assignedTo'>>;
+
+/**
+ * Quién se encarga, entre los miembros activos. Si el ítem está asignado a alguien que salió o fue
+ * quitado, es como si no tuviera encargado (el documento no se reescribe).
+ */
+export function assigneeOf<T extends { id: string }>(
+  item: Pick<ListItem, 'assignedTo'>,
+  activeMembers: T[],
+): T | undefined {
+  return activeMembers.find((member) => member.id === item.assignedTo);
+}
 
 /**
  * Cambia solo los campos del parche (nunca reescribe el ítem entero: de eso depende "gana el último,
@@ -150,11 +161,12 @@ export function updateItem(
 
 /**
  * Qué campos cambió la persona en el detalle (ninguno si no tocó nada). El nombre se compara sin los
- * espacios de los costados; una nota vacía es `undefined` (se borra).
+ * espacios de los costados; una nota vacía es `undefined` (se borra). El encargado solo se compara
+ * si el borrador lo trae (la persona lo eligió); `undefined` es "Nadie".
  */
 export function changedFields(
-  item: Pick<ListItem, 'name' | 'quantity' | 'note'>,
-  draft: { name: string; quantity: number; note: string },
+  item: Pick<ListItem, 'name' | 'quantity' | 'note' | 'assignedTo'>,
+  draft: { name: string; quantity: number; note: string; assignedTo?: string },
 ): ItemPatch {
   const patch: ItemPatch = {};
   const name = draft.name.trim();
@@ -162,6 +174,9 @@ export function changedFields(
   if (name !== item.name) patch.name = name;
   if (draft.quantity !== (item.quantity ?? 1)) patch.quantity = draft.quantity;
   if (note !== (item.note ?? '')) patch.note = note || undefined;
+  if ('assignedTo' in draft && draft.assignedTo !== item.assignedTo) {
+    patch.assignedTo = draft.assignedTo;
+  }
   return patch;
 }
 

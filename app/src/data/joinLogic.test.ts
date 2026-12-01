@@ -74,10 +74,12 @@ describe('isInviteUsable', () => {
 });
 
 describe('toneForUid', () => {
-  it('es siempre el mismo para la misma persona y reparte entre los tres colores', () => {
+  it('es siempre el mismo para la misma persona y reparte entre los nueve colores', () => {
     expect(toneForUid('abc')).toBe(toneForUid('abc'));
-    const tones = new Set(Array.from({ length: 60 }, (_, i) => toneForUid(`uid-${i}`)));
-    expect(tones).toEqual(new Set(['green', 'amber', 'blue']));
+    const tones = new Set(Array.from({ length: 200 }, (_, i) => toneForUid(`uid-${i}`)));
+    expect([...tones].sort()).toEqual(
+      ['amber', 'blue', 'green', 'lime', 'peach', 'pink', 'sand', 'teal', 'violet'].sort(),
+    );
   });
 });
 

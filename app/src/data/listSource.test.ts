@@ -161,6 +161,15 @@ describe('escrituras', () => {
     expect(mockUpdateDoc).toHaveBeenCalledWith(expect.anything(), { nota: 'DELETE_FIELD' });
   });
 
+  it('asignar escribe solo asignadoA, y "Nadie" borra el campo', () => {
+    updateItemFields('h1', 'i1', { assignedTo: 'u2' });
+    expect(mockUpdateDoc).toHaveBeenLastCalledWith(expect.anything(), { asignadoA: 'u2' });
+    updateItemFields('h1', 'i1', { assignedTo: undefined });
+    expect(mockUpdateDoc).toHaveBeenLastCalledWith(expect.anything(), {
+      asignadoA: 'DELETE_FIELD',
+    });
+  });
+
   it('un parche vacío no escribe nada', async () => {
     await updateItemFields('h1', 'i1', {});
     expect(mockUpdateDoc).not.toHaveBeenCalled();

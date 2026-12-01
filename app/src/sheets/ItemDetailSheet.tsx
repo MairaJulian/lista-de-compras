@@ -1,23 +1,50 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar, BottomSheet, Button, ButtonRow, QuantityStepper, TextField } from '../components';
-import { changedFields, MAX_ITEM_NAME, MAX_ITEM_NOTE, type ItemPatch } from '../data/listLogic';
+import {
+  Avatar,
+  BottomSheet,
+  Button,
+  ButtonRow,
+  Icon,
+  QuantityStepper,
+  TextField,
+} from '../components';
+import {
+  assigneeOf,
+  changedFields,
+  MAX_ITEM_NAME,
+  MAX_ITEM_NOTE,
+  type ItemPatch,
+} from '../data/listLogic';
 import type { ListItem, Member } from '../data/types';
-import { colors, fontSizes, fonts, sizes } from '../theme';
+import { colors, fontSizes, fonts, heights, sizes } from '../theme';
+import { AssigneeOptions, memberLabel } from './AssigneeOptions';
 
 type Props = {
   visible: boolean;
   /** Ítem tocado. Puede desaparecer (Eliminar) mientras el panel todavía se está cerrando. */
   item: ListItem | undefined;
   addedBy: Member;
+  /** Entre quiénes se puede asignar; vacío si no corresponde (una sola persona en el grupo). */
+  assignees: Member[];
+  myId: string;
   onClose: () => void;
   onSave: (itemId: string, patch: ItemPatch) => void;
   onDelete: (itemId: string) => void;
 };
 
 /** Panel "Detalle del ítem" (`10-detalle-item`). */
-export function ItemDetailSheet({ visible, item, addedBy, onClose, onSave, onDelete }: Props) {
+export function ItemDetailSheet({
+  visible,
+  item,
+  addedBy,
+  assignees,
+  myId,
+  onClose,
+  onSave,
+  onDelete,
+}: Props) {
   // Si el ítem se elimina, el panel sigue mostrando el último mientras baja.
   const [current, setCurrent] = useState(item);
   if (item && item !== current) setCurrent(item);
@@ -28,6 +55,8 @@ export function ItemDetailSheet({ visible, item, addedBy, onClose, onSave, onDel
         <DetailForm
           item={current}
           addedBy={addedBy}
+          assignees={assignees}
+          myId={myId}
           onSave={(patch) => onSave(current.id, patch)}
           onDelete={() => onDelete(current.id)}
         />
@@ -40,11 +69,15 @@ export function ItemDetailSheet({ visible, item, addedBy, onClose, onSave, onDel
 function DetailForm({
   item,
   addedBy,
+  assignees,
+  myId,
   onSave,
   onDelete,
 }: {
   item: ListItem;
   addedBy: Member;
+  assignees: Member[];
+  myId: string;
   onSave: (patch: ItemPatch) => void;
   onDelete: () => void;
 }) {
@@ -52,9 +85,25 @@ function DetailForm({
   const [quantity, setQuantity] = useState(item.quantity ?? 1);
   const [note, setNote] = useState(item.note ?? '');
 
+  // El encargado entra en el borrador recién cuando la persona elige: así guardar otra cosa nunca
+  // reescribe la asignación (tampoco la de alguien que ya se fue y se muestra como "Nadie").
+  const [picked, setPicked] = useState<{ id: string | undefined }>();
+  const [choosing, setChoosing] = useState(false);
+  const current = assigneeOf(item, assignees)?.id;
+  const assigneeId = picked ? picked.id : current;
+  const assignee = assignees.find((member) => member.id === assigneeId);
+
   // Solo los campos que cambiaron, para no pisar lo que otra persona tocó en el resto. Si no cambió
   // nada el patch queda vacío y la pantalla solo cierra el panel.
-  const save = () => onSave(changedFields(item, { name, quantity, note }));
+  const save = () =>
+    onSave(
+      changedFields(item, {
+        name,
+        quantity,
+        note,
+        ...(picked && picked.id !== current ? { assignedTo: picked.id } : {}),
+      }),
+    );
 
   return (
     <View>
@@ -73,6 +122,35 @@ function DetailForm({
           onIncrement={() => setQuantity((q) => q + 1)}
         />
       </View>
+      {!item.done && assignees.length > 0 && (
+        <View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: choosing }}
+            onPress={() => setChoosing((open) => !open)}
+            style={styles.assigneeRow}
+          >
+            <Text style={styles.quantityLabel}>Se encarga</Text>
+            <View style={styles.assigneeValue}>
+              <Text style={styles.assigneeName}>
+                {assignee ? memberLabel(assignee, myId) : 'Nadie'}
+              </Text>
+              <Icon name="chevronDown" size={24} color={colors.textSecondary} />
+            </View>
+          </Pressable>
+          {choosing && (
+            <AssigneeOptions
+              members={assignees}
+              myId={myId}
+              selected={assigneeId}
+              onPick={(id) => {
+                setPicked({ id });
+                setChoosing(false);
+              }}
+            />
+          )}
+        </View>
+      )}
       <TextField
         label="Nota"
         value={note}
@@ -108,6 +186,22 @@ const styles = StyleSheet.create({
   quantityLabel: {
     fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
+    color: colors.textPrimary,
+  },
+  assigneeRow: {
+    minHeight: heights.touchTarget,
+    marginBottom: 8,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 12,
+  },
+  assigneeValue: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  assigneeName: {
+    flexShrink: 1,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.body,
     color: colors.textPrimary,
   },
   author: { minHeight: 64, marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 12 },

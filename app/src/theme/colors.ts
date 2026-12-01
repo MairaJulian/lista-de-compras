@@ -7,6 +7,7 @@ export const colors = {
   separator: '#EEF1EA',
   tabBarBorder: '#E4E8DF',
   checkboxBorder: '#7C8A82',
+  unassignedBorder: '#9AA69E',
   handle: '#C9D0C9',
   primary: '#2E7D57',
   primaryText: '#1F5C3E',
@@ -40,11 +41,20 @@ export const listTones = {
 
 export type ListTone = keyof typeof listTones;
 
-/** Colores de avatar (inicial en círculo). */
+/**
+ * Colores de avatar (dos letras en un círculo): la paleta de la Etapa 11. Las claves son las que se
+ * guardan en `colorAvatar` y tienen que coincidir con las reglas de Firestore.
+ */
 export const avatarTones = {
   green: { background: colors.primarySoftStrong, text: colors.primaryText },
   amber: { background: '#F8DDAE', text: colors.amberText },
   blue: { background: '#CFE0F2', text: colors.blueText },
+  violet: { background: '#E2DAF5', text: '#49358A' },
+  pink: { background: '#F6D6E4', text: '#8A2352' },
+  teal: { background: '#C4EAEA', text: '#0F585C' },
+  peach: { background: '#FAD5C2', text: '#8A3314' },
+  lime: { background: '#E2EDB8', text: '#4A5600' },
+  sand: { background: '#E8DDD0', text: '#5E4026' },
 } as const;
 
 export type AvatarTone = keyof typeof avatarTones;

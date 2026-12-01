@@ -42,6 +42,8 @@ export type ListItem = {
   note?: string;
   done: boolean;
   addedBy: string;
+  /** Quién se encarga de comprarlo (`asignadoA`); vacío = nadie. Puede ser alguien que ya salió. */
+  assignedTo?: string;
   /** Quién lo tildó; vacío mientras está pendiente. */
   doneBy?: string;
   /** Borrado (`borrado: true`): ya no se muestra ni se cuenta; "deshacer" lo restaura. */

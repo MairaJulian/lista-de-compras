@@ -88,18 +88,18 @@ export function ComponentsScreen({ onBack }: { onBack?: () => void }) {
 
         <Section title="Filas de ítem">
           <ItemGroup>
-            <ItemRow name="Leche" quantity="×2" addedBy={lucia} />
-            <ItemRow name="Pan lactal" addedBy={vos} />
-            <ItemRow name="Pilas AA" quantity="×4" pendingSync addedBy={vos} />
+            <ItemRow name="Leche" quantity="×2" person={lucia} />
+            <ItemRow name="Pan lactal" person={vos} />
+            <ItemRow name="Pilas AA" quantity="×4" pendingSync person={vos} />
             <ItemRow
               name="Yerba mate con un nombre muy largo que no entra en la fila"
               quantity="1 kg"
-              addedBy={diego}
+              person={diego}
             />
           </ItemGroup>
           <ItemGroup>
-            <ItemRow name="Arroz" done={done} onToggle={() => setDone((v) => !v)} addedBy={diego} />
-            <ItemRow name="Detergente" done quantity="×2" addedBy={vos} />
+            <ItemRow name="Arroz" done={done} onToggle={() => setDone((v) => !v)} person={diego} />
+            <ItemRow name="Detergente" done quantity="×2" person={vos} />
           </ItemGroup>
         </Section>
 

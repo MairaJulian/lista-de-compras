@@ -69,6 +69,7 @@ export function rowReason(failure: Extract<FailedChange, { item: ListItem }>): s
       if (patch.name !== undefined) parts.push(`nombre (antes ${item.name})`);
       if (patch.quantity !== undefined) parts.push(`cantidad (antes ${quantityText(item)})`);
       if ('note' in patch) parts.push('nota');
+      if ('assignedTo' in patch) parts.push('quién lo compra');
       return parts.join(', ');
     }
   }

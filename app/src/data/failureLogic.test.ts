@@ -153,3 +153,12 @@ describe('noticeCopy', () => {
     );
   });
 });
+
+describe('rowReason de un cambio de encargado', () => {
+  it('dice que no se guardó quién lo compra', () => {
+    const item: ListItem = { id: 'i9', listId: 'l1', name: 'Sal', done: false, addedBy: 'u1' };
+    expect(rowReason({ kind: 'editItem', item, patch: { assignedTo: 'u2' } })).toBe(
+      'quién lo compra',
+    );
+  });
+});

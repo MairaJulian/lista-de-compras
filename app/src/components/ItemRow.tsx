@@ -12,19 +12,23 @@ type Props = {
   pendingSync?: boolean;
   /** Por qué no se guardó ("No se guardó: ítem nuevo"): la fila se marca en rojo, con "!" en vez del avatar. */
   error?: string;
-  addedBy: { name: string; tone: AvatarTone };
+  /** De quién es el avatar: quien se encarga (pendiente) o quien lo tildó (comprado). */
+  person?: { name: string; tone: AvatarTone };
+  /** En un pendiente que se puede asignar: tocar el círculo (con avatar, o punteado sin encargado). */
+  onAssign?: () => void;
   onToggle?: () => void;
   onPress?: () => void;
 };
 
-/** Fila de ítem: checkbox, nombre, cantidad y avatar. Va dentro de un ItemGroup. */
+/** Fila de ítem: checkbox, nombre, cantidad y quién lo compra. Va dentro de un ItemGroup. */
 export function ItemRow({
   name,
   quantity,
   done,
   pendingSync,
   error,
-  addedBy,
+  person,
+  onAssign,
   onToggle,
   onPress,
 }: Props) {
@@ -66,9 +70,35 @@ export function ItemRow({
         <View accessibilityRole="image" accessibilityLabel="No se guardó" style={styles.errorBadge}>
           <Text style={styles.errorBadgeMark}>!</Text>
         </View>
+      ) : onAssign && !done ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            person ? `Se encarga ${person.name}. Cambiar` : `Asignar quién compra ${name}`
+          }
+          onPress={onAssign}
+          style={styles.assign}
+        >
+          {person ? <Avatar name={person.name} tone={person.tone} /> : <UnassignedCircle />}
+        </Pressable>
       ) : (
-        <Avatar name={addedBy.name} tone={addedBy.tone} />
+        person && (
+          <Avatar
+            name={person.name}
+            tone={person.tone}
+            label={`${done ? 'Lo compró' : 'Se encarga'} ${person.name}`}
+          />
+        )
       )}
+    </View>
+  );
+}
+
+/** Círculo punteado de "sin encargado". Discreto: no asignar también está bien. */
+export function UnassignedCircle({ size = sizes.avatar }: { size?: number }) {
+  return (
+    <View style={[styles.unassigned, { width: size, height: size, borderRadius: size / 2 }]}>
+      <Icon name="userPlus" size={Math.round(size * 0.55)} color={colors.checkboxBorder} />
     </View>
   );
 }
@@ -121,6 +151,21 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
     color: colors.danger,
+  },
+  // Área táctil de 44 sin correr el avatar de su lugar (el círculo mide 28).
+  assign: {
+    width: heights.touchTarget,
+    height: heights.touchTarget,
+    marginRight: -(heights.touchTarget - sizes.avatar) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unassigned: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.unassignedBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorBadge: {
     width: sizes.avatar,

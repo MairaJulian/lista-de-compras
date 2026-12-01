@@ -5,7 +5,7 @@ export { ButtonRow } from './ButtonRow';
 export { CenteredDialog } from './CenteredDialog';
 export { Icon } from './Icon';
 export type { IconName } from './Icon';
-export { ItemGroup, ItemRow } from './ItemRow';
+export { ItemGroup, ItemRow, UnassignedCircle } from './ItemRow';
 export { ListCard } from './ListCard';
 export { QuickAddField } from './QuickAddField';
 export { StatusPill } from './StatusPill';

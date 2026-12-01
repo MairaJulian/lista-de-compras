@@ -6,6 +6,8 @@ import { Icon } from './Icon';
 
 type Props = {
   name: string;
+  /** Nombre del que salen las letras del avatar, si lo que se muestra es otro ("Vos"). */
+  avatarName?: string;
   tone: AvatarTone;
   roleLabel: string;
   /** Muestra el botón ⋯ (solo lo ve quien creó el hogar). */
@@ -14,10 +16,10 @@ type Props = {
 };
 
 /** Fila de miembro del hogar: avatar de 44, nombre, rol y botón ⋯. Va dentro de un ItemGroup. */
-export function MemberRow({ name, tone, roleLabel, showOptions, onOptions }: Props) {
+export function MemberRow({ name, avatarName, tone, roleLabel, showOptions, onOptions }: Props) {
   return (
     <View style={styles.row}>
-      <Avatar name={name} tone={tone} size={sizes.avatarMember} />
+      <Avatar name={avatarName ?? name} tone={tone} size={sizes.avatarMember} label={name} />
       <View style={styles.text}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.role}>{roleLabel}</Text>
