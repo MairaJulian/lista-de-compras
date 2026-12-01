@@ -21,7 +21,7 @@
   "Agregado por" sigue en el detalle del ítem. Destildar vuelve a mostrar a quien se encarga.
 - Tocar el círculo de un pendiente abre el panel **"¿Quién lo compra?"** ("Nadie" y los miembros activos con nombre completo). Elegir guarda y cierra. El detalle del ítem tiene además una fila "Se encarga" que ofrece las mismas opciones (esta fila **no está en el boceto**).
 - Si quien se encarga sale o lo sacan, el ítem **se muestra sin asignar**. No se reescribe: si vuelve, la asignación reaparece.
-- **Dos letras en todos los avatares:** con dos o más palabras, la inicial de la primera y de la última; con una sola, sus dos primeras letras. Letra de 12 en el avatar de 28 (hoy 13); si en el celular queda apretado, se agranda el círculo a 32 antes de achicar la letra. Probar con "MM" y letra grande del sistema. Puede haber repetidos; no se resuelven.
+- **Dos letras en todos los avatares:** con dos o más palabras, la inicial de la primera y de la última; con una sola, sus dos primeras letras. Letra de 12 en el avatar de 28: en el emulador "MM" y "MW" entran, así que el círculo no se agrandó. Las letras no crecen con la letra del sistema (con 1,15× "MW" se partía en dos líneas). Si en el celular queda apretado, se agranda el círculo a 32 antes de achicar la letra. Probar con "MM" y letra grande del sistema. Puede haber repetidos; no se resuelven.
 - **Paleta de 9 colores** (no hay selector libre). Cada persona elige el suyo, **por grupo**, tocando su avatar en la pestaña Grupo. Los que usa otra persona se señalan ("Lo usa X") pero se pueden elegir. Al unirse se sigue asignando uno automático.
 
 ### Paleta
@@ -63,8 +63,8 @@ Filtro "Solo lo mío", asignar varios ítems o una lista entera, avisos "te asig
 
 ## Estado
 
-- [ ] PR 1 · Esquema y reglas (rama `etapa-11/01-reglas-asignacion`)
-- [ ] Maira publica las reglas
-- [ ] PR 2 · Asignar quién compra
+- [x] PR 1 · Esquema y reglas (rama `etapa-11/01-reglas-asignacion`)
+- [x] Reglas publicadas (2026-11-30, a pedido de Maira)
+- [x] PR 2 · Asignar quién compra (rama `etapa-11/02-asignar-quien-compra`). Probada en el emulador con los datos de ejemplo, también con letra 2,0×. Falta probarla contra Firestore con dos personas
 - [ ] PR 3 · Elegir tu color
 - [ ] Prueba de Maira con dos cuentas (incluye ver en el celular "ML" / "MM", el círculo punteado y los colores parecidos)

@@ -15,6 +15,7 @@ import {
 } from '../components';
 import { noticeCopy, type ListRow } from '../data/failureLogic';
 import {
+  useCurrentMember,
   useHousehold,
   useList,
   useListActions,
@@ -22,8 +23,9 @@ import {
   useMemberLookup,
   useRemovedList,
 } from '../data/hooks';
-import { formatQuantity, MAX_ITEM_NAME } from '../data/listLogic';
+import { assigneeOf, formatQuantity, MAX_ITEM_NAME } from '../data/listLogic';
 import { offlineNotice } from '../data/syncLogic';
+import { AssignSheet } from '../sheets/AssignSheet';
 import { ItemDetailSheet } from '../sheets/ItemDetailSheet';
 import { ListMenuSheet } from '../sheets/ListMenuSheet';
 import { RenameListSheet } from '../sheets/RenameListSheet';
@@ -56,6 +58,9 @@ export function ListaScreen({ listId, onBack }: Props) {
     toggleOnline,
   } = useListContents(listId);
   const memberOf = useMemberLookup();
+  const me = useCurrentMember();
+  // Se asigna solo entre miembros activos, y no tiene sentido si hay una sola persona.
+  const canAssign = household.members.length > 1;
   const { rename, remove: removeList } = useListActions(listId);
   const removedList = useRemovedList(listId);
   const [draft, setDraft] = useState('');
@@ -66,6 +71,8 @@ export function ListaScreen({ listId, onBack }: Props) {
   const [deleting, setDeleting] = useState(false);
   const [detailId, setDetailId] = useState<string>();
   const [detailOpen, setDetailOpen] = useState(false);
+  const [assignId, setAssignId] = useState<string>();
+  const [assignOpen, setAssignOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   // Último ítem eliminado, mientras todavía se puede deshacer.
   const [undoId, setUndoId] = useState<string>();
@@ -113,9 +120,24 @@ export function ListaScreen({ listId, onBack }: Props) {
     setDetailOpen(true);
   };
 
-  const detailItem = [...pending, ...done].find(
-    (row) => row.item.id === detailId && !row.local,
-  )?.item;
+  const serverItem = (itemId: string | undefined) =>
+    [...pending, ...done].find((row) => row.item.id === itemId && !row.local)?.item;
+  const detailItem = serverItem(detailId);
+  const assignItem = serverItem(assignId);
+
+  const openAssign = (itemId: string) => {
+    setAssignId(itemId);
+    setAssignOpen(true);
+  };
+
+  // Elegir guarda y cierra. Elegir lo que ya estaba (también "Nadie" si quien se encargaba se fue)
+  // no escribe nada.
+  const assign = (memberId: string | undefined) => {
+    setAssignOpen(false);
+    if (assignItem && memberId !== assigneeOf(assignItem, household.members)?.id) {
+      update(assignItem.id, { assignedTo: memberId });
+    }
+  };
 
   // Si otra persona eliminó la lista, sus cambios sin guardar se pierden con ella.
   const { discard: discardFailures } = failures;
@@ -138,8 +160,12 @@ export function ListaScreen({ listId, onBack }: Props) {
   };
 
   const renderRow = ({ item, error, local }: ListRow) => {
-    // Avatar de quien lo agregó mientras está pendiente y de quien lo tildó al pasar a comprados.
-    const author = memberOf(item.done && item.doneBy ? item.doneBy : item.addedBy);
+    // Pendiente: quien se encarga (si sigue en el grupo). Comprado: quien lo tildó.
+    const person = item.done
+      ? memberOf(item.doneBy ?? item.addedBy)
+      : canAssign
+        ? assigneeOf(item, household.members)
+        : undefined;
     return (
       <ItemRow
         key={item.id}
@@ -148,7 +174,8 @@ export function ListaScreen({ listId, onBack }: Props) {
         done={item.done}
         pendingSync={item.pendingSync && showClocks}
         error={error}
-        addedBy={author}
+        person={person}
+        onAssign={canAssign && !local ? () => openAssign(item.id) : undefined}
         // Un ítem que el servidor no tiene todavía no se puede tildar ni editar.
         onToggle={local ? undefined : () => toggle(item.id)}
         onPress={local ? undefined : () => openDetail(item.id)}
@@ -256,6 +283,8 @@ export function ListaScreen({ listId, onBack }: Props) {
         visible={detailOpen}
         item={detailItem}
         addedBy={memberOf(detailItem?.addedBy ?? '')}
+        assignees={canAssign ? household.members : []}
+        myId={me.id}
         onClose={() => setDetailOpen(false)}
         onSave={(itemId, patch) => {
           update(itemId, patch);
@@ -266,6 +295,15 @@ export function ListaScreen({ listId, onBack }: Props) {
           remove(itemId);
           setUndoId(itemId);
         }}
+      />
+
+      <AssignSheet
+        visible={assignOpen}
+        item={assignItem}
+        members={household.members}
+        myId={me.id}
+        onClose={() => setAssignOpen(false)}
+        onPick={assign}
       />
 
       {undoId !== undefined && (

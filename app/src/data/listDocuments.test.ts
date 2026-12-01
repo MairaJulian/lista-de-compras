@@ -135,3 +135,13 @@ describe('miembros', () => {
     expect(memberOrFallback(members, 'otro').name).toBe('Alguien');
   });
 });
+
+describe('encargado de un ítem', () => {
+  const base = { listaId: 'l1', nombre: 'Sal', agregadoPor: 'u1' };
+
+  it('lee asignadoA; ausente o vacío es sin encargado', () => {
+    expect(itemFromDocument('i', { ...base, asignadoA: 'u2' })?.assignedTo).toBe('u2');
+    expect(itemFromDocument('i', base)?.assignedTo).toBeUndefined();
+    expect(itemFromDocument('i', { ...base, asignadoA: '' })?.assignedTo).toBeUndefined();
+  });
+});

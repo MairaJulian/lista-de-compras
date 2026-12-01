@@ -272,6 +272,7 @@ export function HogarScreen({ onOpenGroups, onOpenProfile, onInvite, onLeft, onA
                   <MemberRow
                     key={member.id}
                     name={member.id === current.id ? 'Vos' : member.name}
+                    avatarName={member.name}
                     tone={member.tone}
                     roleLabel={roleLabel(member, current.id)}
                     showOptions={canRemove && member.id !== current.id}

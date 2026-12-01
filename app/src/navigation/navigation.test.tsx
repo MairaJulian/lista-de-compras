@@ -786,7 +786,7 @@ describe('navegación', () => {
           expect(screen.queryByText('Vieja')).toBeNull();
         });
 
-        it('la lista ordena pendientes y comprados, con el avatar de quien agregó o tildó', async () => {
+        it('la lista ordena pendientes y comprados, con el avatar de quien tildó', async () => {
           await renderRouter(routes);
           await fireEvent.press(screen.getByText('Supermercado'));
           const names = screen
@@ -795,12 +795,80 @@ describe('navegación', () => {
           // Pendientes: el más nuevo arriba. Comprados: el último tildado arriba.
           expect(names).toEqual(['Pan', 'Leche', 'Café', 'Arroz']);
           expect(screen.getByText('×2')).toBeTruthy();
-          // Pendiente: avatar de quien lo agregó. Comprado: de quien lo tildó (Diego ya salió).
-          expect(screen.getAllByLabelText('Lucía')).toHaveLength(2);
-          expect(screen.getAllByLabelText('Diego')).toHaveLength(1);
+          // Comprado: avatar de quien lo tildó (Diego ya salió).
+          expect(screen.getByLabelText('Lo compró Lucía')).toBeTruthy();
+          expect(screen.getByLabelText('Lo compró Diego')).toBeTruthy();
+          // Con una sola persona en el grupo no hay círculo para asignar.
+          expect(screen.queryByLabelText(/^Asignar quién compra/)).toBeNull();
           expect(screen.queryByText('Fantasma')).toBeNull();
           // Las lecturas vienen confirmadas por el servidor y no hay cambios pendientes.
           expect(screen.getByText('Sincronizado')).toBeTruthy();
+        });
+
+        describe('quién compra cada cosa', () => {
+          // En el grupo están Maira y Lucía; Diego ya salió, y Pan quedó asignado a él.
+          beforeEach(() => {
+            (watchHousehold as jest.Mock).mockImplementation((id, onData) => {
+              onData({ id, name: 'Casa real', me, members: [me, lucia] });
+              return () => {};
+            });
+            readsListData({
+              ...data,
+              items: data.items.map((item) =>
+                item.id === 'i2' ? { ...item, assignedTo: 'u3' } : item,
+              ),
+            });
+          });
+
+          const openList = async () => {
+            await renderRouter(routes);
+            await fireEvent.press(screen.getByText('Supermercado'));
+          };
+
+          it('asignado a quien salió se ve sin encargado, igual que sin asignar', async () => {
+            await openList();
+            expect(screen.getByLabelText('Asignar quién compra Pan')).toBeTruthy();
+            expect(screen.getByLabelText('Asignar quién compra Leche')).toBeTruthy();
+          });
+
+          it('el panel ofrece Nadie y los miembros activos; elegir guarda solo el encargado', async () => {
+            await openList();
+            await fireEvent.press(screen.getByLabelText('Asignar quién compra Leche'));
+            expect(screen.getByText('¿Quién lo compra?')).toBeTruthy();
+            expect(screen.getAllByRole('radio').map((r) => r.props.accessibilityLabel)).toEqual([
+              'Nadie',
+              'Maira (vos)',
+              'Lucía',
+            ]);
+            await fireEvent.press(screen.getByRole('radio', { name: 'Lucía' }));
+            expect(updateItemFields).toHaveBeenCalledWith('h1', 'i1', { assignedTo: 'u2' });
+            await waitFor(() => expect(screen.queryByText('¿Quién lo compra?')).toBeNull());
+          });
+
+          it('elegir Nadie cuando ya se ve sin encargado no escribe nada', async () => {
+            await openList();
+            await fireEvent.press(screen.getByLabelText('Asignar quién compra Pan'));
+            await fireEvent.press(screen.getByRole('radio', { name: 'Nadie' }));
+            expect(updateItemFields).not.toHaveBeenCalled();
+          });
+
+          it('en el detalle, guardar otra cosa no toca la asignación de quien salió', async () => {
+            await openList();
+            await fireEvent.press(screen.getByText('Pan'));
+            await fireEvent.press(screen.getByLabelText('Una más'));
+            await fireEvent.press(screen.getByText('Guardar'));
+            expect(updateItemFields).toHaveBeenCalledWith('h1', 'i2', { quantity: 2 });
+          });
+
+          it('en el detalle se asigna con "Se encarga" y se guarda con Guardar', async () => {
+            await openList();
+            await fireEvent.press(screen.getByText('Leche'));
+            await fireEvent.press(screen.getByText('Se encarga'));
+            await fireEvent.press(screen.getByRole('radio', { name: 'Maira (vos)' }));
+            expect(updateItemFields).not.toHaveBeenCalled();
+            await fireEvent.press(screen.getByText('Guardar'));
+            expect(updateItemFields).toHaveBeenCalledWith('h1', 'i1', { assignedTo: 'u1' });
+          });
         });
 
         describe('sin conexión', () => {

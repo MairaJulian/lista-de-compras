@@ -220,12 +220,15 @@ export function setItemDone(householdId: string, uid: string, itemId: string, do
   );
 }
 
-/** Edita solo los campos del parche. Una nota `undefined` se borra; la unidad nunca se toca. */
+/** Edita solo los campos del parche. Una nota o un encargado `undefined` se borran; la unidad nunca se toca. */
 export function updateItemFields(householdId: string, itemId: string, patch: ItemPatch) {
   const fields: Record<string, unknown> = {};
   if (patch.name !== undefined) fields.nombre = patch.name;
   if (patch.quantity !== undefined) fields.cantidad = patch.quantity;
   if ('note' in patch) fields.nota = patch.note ? patch.note : deleteField();
+  if ('assignedTo' in patch) {
+    fields.asignadoA = patch.assignedTo ? patch.assignedTo : deleteField();
+  }
   if (Object.keys(fields).length === 0) {
     return Promise.resolve();
   }

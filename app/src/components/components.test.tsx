@@ -16,12 +16,47 @@ import {
   SwatchPicker,
   TextField,
 } from '.';
+import { initialsOf } from './Avatar';
 
 describe('Avatar', () => {
-  it('muestra la inicial en mayúscula', async () => {
+  it('muestra dos letras en mayúscula', async () => {
     await render(<Avatar name="lucía" tone="amber" />);
-    expect(screen.getByText('L')).toBeTruthy();
+    expect(screen.getByText('LU')).toBeTruthy();
     expect(screen.getByLabelText('lucía')).toBeTruthy();
+  });
+
+  it('con nombre y apellido usa la inicial de la primera y la última palabra', () => {
+    expect(initialsOf('Martín Medina')).toBe('MM');
+    expect(initialsOf('  Mariana   López ')).toBe('ML');
+    expect(initialsOf('Ana Gómez Ruiz')).toBe('AR');
+    expect(initialsOf('Mica')).toBe('MI');
+    expect(initialsOf('A')).toBe('A');
+    expect(initialsOf('')).toBe('');
+  });
+});
+
+describe('ItemRow: quién lo compra', () => {
+  const person = { name: 'Martín Medina', tone: 'violet' } as const;
+
+  it('sin encargado muestra el círculo para asignar', async () => {
+    const onAssign = jest.fn();
+    await render(<ItemRow name="Leche" onAssign={onAssign} />);
+    await fireEvent.press(screen.getByLabelText('Asignar quién compra Leche'));
+    expect(onAssign).toHaveBeenCalledTimes(1);
+  });
+
+  it('con encargado muestra su avatar, que sirve para cambiarlo', async () => {
+    const onAssign = jest.fn();
+    await render(<ItemRow name="Leche" person={person} onAssign={onAssign} />);
+    expect(screen.getByText('MM')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Se encarga Martín Medina. Cambiar'));
+    expect(onAssign).toHaveBeenCalledTimes(1);
+  });
+
+  it('un comprado muestra quién lo compró y no se asigna', async () => {
+    await render(<ItemRow name="Leche" done person={person} onAssign={jest.fn()} />);
+    expect(screen.getByLabelText('Lo compró Martín Medina')).toBeTruthy();
+    expect(screen.queryByLabelText(/Cambiar$/)).toBeNull();
   });
 });
 
@@ -87,20 +122,14 @@ describe('ListCard', () => {
 });
 
 describe('ItemRow', () => {
-  const addedBy = { name: 'Vos', tone: 'green' } as const;
+  const person = { name: 'Vos', tone: 'green' } as const;
 
   it('tilda desde el checkbox y abre el detalle desde el nombre', async () => {
     const onToggle = jest.fn();
     const onPress = jest.fn();
     await render(
       <ItemGroup>
-        <ItemRow
-          name="Leche"
-          quantity="×2"
-          addedBy={addedBy}
-          onToggle={onToggle}
-          onPress={onPress}
-        />
+        <ItemRow name="Leche" quantity="×2" person={person} onToggle={onToggle} onPress={onPress} />
       </ItemGroup>,
     );
     expect(screen.getByText('×2')).toBeTruthy();
@@ -111,36 +140,36 @@ describe('ItemRow', () => {
   });
 
   it('un ítem comprado ofrece volver a pendientes', async () => {
-    await render(<ItemRow name="Arroz" done addedBy={addedBy} />);
+    await render(<ItemRow name="Arroz" done person={person} />);
     expect(screen.getByLabelText('Volver a pendientes')).toBeTruthy();
   });
 
   it('el tachado del ítem comprado va en un segmento propio (Fabric lo omite como estilo del texto raíz)', async () => {
-    await render(<ItemRow name="Arroz" done addedBy={addedBy} />);
+    await render(<ItemRow name="Arroz" done person={person} />);
     const struck = screen.getByText('Arroz', { exact: true });
     expect(StyleSheet.flatten(struck.props.style).textDecorationLine).toBe('line-through');
-    await render(<ItemRow name="Leche" addedBy={addedBy} />);
+    await render(<ItemRow name="Leche" person={person} />);
     expect(
       StyleSheet.flatten(screen.getByText('Leche').props.style).textDecorationLine,
     ).toBeUndefined();
   });
 
   it('muestra el reloj solo si hay cambios sin sincronizar', async () => {
-    const { rerender } = await render(<ItemRow name="Pilas AA" pendingSync addedBy={addedBy} />);
+    const { rerender } = await render(<ItemRow name="Pilas AA" pendingSync person={person} />);
     expect(screen.getByLabelText('Sin sincronizar')).toBeTruthy();
-    await rerender(<ItemRow name="Pilas AA" addedBy={addedBy} />);
+    await rerender(<ItemRow name="Pilas AA" person={person} />);
     expect(screen.queryByLabelText('Sin sincronizar')).toBeNull();
   });
 });
 
 describe('ItemRow con un cambio sin guardar', () => {
-  const addedBy = { name: 'Vos', tone: 'green' } as const;
+  const person = { name: 'Vos', tone: 'green' } as const;
 
   it('muestra el motivo y un "!" en vez del avatar', async () => {
-    await render(<ItemRow name="Mermelada" error="No se guardó: ítem nuevo" addedBy={addedBy} />);
+    await render(<ItemRow name="Mermelada" error="No se guardó: ítem nuevo" person={person} />);
     expect(screen.getByText('No se guardó: ítem nuevo')).toBeTruthy();
     expect(screen.getByLabelText('No se guardó')).toBeTruthy();
-    expect(screen.queryByLabelText('Vos')).toBeNull();
+    expect(screen.queryByText('VO')).toBeNull();
   });
 });
 

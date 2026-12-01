@@ -55,6 +55,7 @@ export function itemFromDocument(id: string, data: Data, now?: number): ListItem
     note: typeof data.nota === 'string' && data.nota ? data.nota : undefined,
     done,
     addedBy: data.agregadoPor,
+    assignedTo: typeof data.asignadoA === 'string' && data.asignadoA ? data.asignadoA : undefined,
     addedAt: timestampMillis(data.agregadoEn, now),
     doneBy: done && typeof data.tildadoPor === 'string' ? data.tildadoPor : undefined,
     doneAt: done ? timestampMillis(data.tildadoEn, now) : undefined,
