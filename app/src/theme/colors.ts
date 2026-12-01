@@ -58,3 +58,16 @@ export const avatarTones = {
 } as const;
 
 export type AvatarTone = keyof typeof avatarTones;
+
+/** Cómo se llama cada color en la interfaz ("Elegir tu color"). */
+export const avatarToneNames: Record<AvatarTone, string> = {
+  green: 'Verde',
+  amber: 'Ámbar',
+  blue: 'Azul',
+  violet: 'Violeta',
+  pink: 'Rosa',
+  teal: 'Turquesa',
+  peach: 'Durazno',
+  lime: 'Lima',
+  sand: 'Arena',
+};

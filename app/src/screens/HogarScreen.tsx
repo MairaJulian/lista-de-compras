@@ -14,11 +14,13 @@ import {
   useNextGroupAfterLeaving,
   useRemoveMember,
   useRenameHousehold,
+  useSetAvatarColor,
 } from '../data/hooks';
 import { groupAppearance } from '../data/groupLogic';
 import { peekGroups } from '../data/groupsStore';
 import { LeaveCase, leaveCase, nextCreator } from '../data/householdLogic';
 import type { Member } from '../data/types';
+import { AvatarColorSheet } from '../sheets/AvatarColorSheet';
 import { EditHouseholdSheet } from '../sheets/EditHouseholdSheet';
 import { MemberOptionsSheet } from '../sheets/MemberOptionsSheet';
 import { colors, fontSizes, fonts, heights, radii, sizes } from '../theme';
@@ -120,6 +122,8 @@ export function HogarScreen({ onOpenGroups, onOpenProfile, onInvite, onLeft, onA
   const load = useHouseholdLoad();
   const renameHousehold = useRenameHousehold();
   const removeMember = useRemoveMember();
+  const setAvatarColor = useSetAvatarColor();
+  const [colorOpen, setColorOpen] = useState(false);
   const leaveHousehold = useLeaveHousehold();
   const archiveGroup = useArchiveGroup();
   const groupType = useCurrentGroupType();
@@ -273,6 +277,7 @@ export function HogarScreen({ onOpenGroups, onOpenProfile, onInvite, onLeft, onA
                     key={member.id}
                     name={member.id === current.id ? 'Vos' : member.name}
                     avatarName={member.name}
+                    onAvatarPress={member.id === current.id ? () => setColorOpen(true) : undefined}
                     tone={member.tone}
                     roleLabel={roleLabel(member, current.id)}
                     showOptions={canRemove && member.id !== current.id}
@@ -351,6 +356,15 @@ export function HogarScreen({ onOpenGroups, onOpenProfile, onInvite, onLeft, onA
           onPress={() => setArchiveOpen(false)}
         />
       </CenteredDialog>
+
+      <AvatarColorSheet
+        visible={colorOpen}
+        householdName={household.name}
+        members={household.members}
+        myId={current.id}
+        onClose={() => setColorOpen(false)}
+        onSave={setAvatarColor}
+      />
 
       <EditHouseholdSheet
         visible={editOpen}

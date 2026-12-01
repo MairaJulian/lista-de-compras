@@ -47,7 +47,7 @@ App de lista de compras compartida por **grupos**: la familia (el caso de partid
 - Sin decidir todavía: cuántos grupos puede tener una persona como máximo, y si un grupo archivado se borra solo pasado un tiempo.
 - Sin decidir todavía: tecnología/stack de la app y del backend.
 
-## Quién compra cada cosa (Etapa 11, en construcción)
+## Quién compra cada cosa (Etapa 11)
 
 Cada ítem puede tener **una persona encargada**, opcional y orientativa. Los avatares pasan a usar **dos letras** y cada persona **elige su color** por grupo entre 9. El detalle, la paleta y las decisiones están en `ETAPA-11.md`; el boceto aprobado, en `referencia-html/boceto-etapa-11/`. Donde las imágenes de `pantallas/` muestren una sola inicial, tres colores o a quien agregó en un pendiente, vale lo de la Etapa 11.
 
