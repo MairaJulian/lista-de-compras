@@ -13,13 +13,36 @@ type Props = {
   /** Muestra el botón ⋯ (solo lo ve quien creó el hogar). */
   showOptions?: boolean;
   onOptions?: () => void;
+  /** En la fila propia: tocar el avatar abre "Tu color". */
+  onAvatarPress?: () => void;
 };
 
 /** Fila de miembro del hogar: avatar de 44, nombre, rol y botón ⋯. Va dentro de un ItemGroup. */
-export function MemberRow({ name, avatarName, tone, roleLabel, showOptions, onOptions }: Props) {
+export function MemberRow({
+  name,
+  avatarName,
+  tone,
+  roleLabel,
+  showOptions,
+  onOptions,
+  onAvatarPress,
+}: Props) {
+  const avatar = (
+    <Avatar name={avatarName ?? name} tone={tone} size={sizes.avatarMember} label={name} />
+  );
   return (
     <View style={styles.row}>
-      <Avatar name={avatarName ?? name} tone={tone} size={sizes.avatarMember} label={name} />
+      {onAvatarPress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cambiar tu color"
+          onPress={onAvatarPress}
+        >
+          {avatar}
+        </Pressable>
+      ) : (
+        avatar
+      )}
       <View style={styles.text}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.role}>{roleLabel}</Text>

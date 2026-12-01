@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { ListTone } from '../theme';
+import type { AvatarTone, ListTone } from '../theme';
 import { useSession } from '../auth/sessionStore';
 import { demoAccount } from '../auth/sessionState';
 import { getMockCurrentMember, mockHousehold, mockInvites } from '../mock/data';
@@ -21,6 +21,7 @@ import {
   leaveCurrentHousehold,
   removeMemberFromHousehold,
   renameHousehold,
+  setOwnAvatarColor,
   setHouseholdArchived,
 } from './householdSource';
 import {
@@ -351,6 +352,33 @@ export function useRenameHousehold(): (name: string) => Promise<boolean> {
         setState((s) => ({ ...s, householdName: clean }));
       }
       return true;
+    },
+    [real, householdId],
+  );
+}
+
+/**
+ * Cambia el color propio en el grupo abierto; rechaza si no se pudo guardar. En la sesión real el
+ * color nuevo llega solo por la lectura en tiempo real de los miembros.
+ */
+export function useSetAvatarColor(): (tone: AvatarTone) => Promise<void> {
+  const real = useIsRealSession();
+  const loaded = useCurrentHouseholdState();
+  const householdId = loaded.status === 'ready' ? loaded.household.id : undefined;
+  return useCallback(
+    async (tone) => {
+      if (real) {
+        if (!householdId) {
+          throw new Error('El grupo todavía no se leyó.');
+        }
+        await setOwnAvatarColor(householdId, tone);
+        return;
+      }
+      const myId = getMockCurrentMember().id;
+      setState((s) => ({
+        ...s,
+        members: s.members.map((member) => (member.id === myId ? { ...member, tone } : member)),
+      }));
     },
     [real, householdId],
   );

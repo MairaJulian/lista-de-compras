@@ -57,7 +57,8 @@ Filtro "Solo lo mío", asignar varios ítems o una lista entera, avisos "te asig
 
 ### PR 3 · Elegir tu color
 - Panel "Tu color en [grupo]" desde el propio avatar en la pestaña Grupo.
-- No disponible en un grupo archivado.
+- No disponible en un grupo archivado (se ve en la pantalla de solo lectura, sin la pestaña Grupo).
+- Con letra grande los colores van de a dos por fila.
 
 **Orden de salida:** las reglas se publican **antes** de usar la versión nueva de la app; si no, el servidor rechaza los cambios y aparece "Sin guardar". Los celulares sin actualizar no ven la asignación y muestran en verde los colores que no conocen.
 
@@ -66,5 +67,5 @@ Filtro "Solo lo mío", asignar varios ítems o una lista entera, avisos "te asig
 - [x] PR 1 · Esquema y reglas (rama `etapa-11/01-reglas-asignacion`)
 - [x] Reglas publicadas (2026-11-30, a pedido de Maira)
 - [x] PR 2 · Asignar quién compra (rama `etapa-11/02-asignar-quien-compra`). Probada en el emulador con los datos de ejemplo, también con letra 2,0×. Falta probarla contra Firestore con dos personas
-- [ ] PR 3 · Elegir tu color
+- [x] PR 3 · Elegir tu color (rama `etapa-11/03-elegir-color`). Probada en el emulador contra Firestore con un grupo de una persona: guardar, reabrir, rechazo sin conexión y letra 2,0×. Falta ver "Lo usa X" y el cambio de color en un segundo celular
 - [ ] Prueba de Maira con dos cuentas (incluye ver en el celular "ML" / "MM", el círculo punteado y los colores parecidos)
